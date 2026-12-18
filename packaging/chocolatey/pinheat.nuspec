@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- DRAFT. Before `choco pack`: unpack the npm tarball into tools\pinheat and fill in tools\VERIFICATION.txt. -->
 <package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
   <metadata>
     <id>pinheat</id>
     <version>0.1.0</version>
     <title>PinHeat (CLI)</title>
     <authors>PinHeat</authors>
-    <!-- TODO: the chocolatey.org user name that will push the package -->
     <owners>pinheat</owners>
     <projectUrl>https://pinheat.com</projectUrl>
     <iconUrl>https://pinheat.com/icon.png</iconUrl>

@@ -1,0 +1,68 @@
+name: Chocolatey
+
+# Started by hand after the version is on npm. Packs packaging/chocolatey with the npm tarball
+# embedded, fills in VERIFICATION.txt, then installs, runs and uninstalls it on Windows.
+# With "push" ticked it also submits it to community.chocolatey.org (secret CHOCOLATEY_API_KEY).
+on:
+  workflow_dispatch:
+    inputs:
+      push:
+        description: Push to community.chocolatey.org
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: packaging/chocolatey
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Embed the npm package
+        run: |
+          [xml]$nuspec = Get-Content pinheat.nuspec
+          $version = $nuspec.package.metadata.version
+          Invoke-WebRequest "https://registry.npmjs.org/pinheat/-/pinheat-$version.tgz" -OutFile pinheat.tgz
+          $v = Get-Content tools/VERIFICATION.txt -Raw
+          $v = $v -replace 'SHA256 of the tarball: TODO after npm publish', "SHA256 of the tarball: $((Get-FileHash pinheat.tgz -Algorithm SHA256).Hash)"
+          tar -xzf pinheat.tgz
+          Move-Item package tools/pinheat
+          Remove-Item pinheat.tgz
+          foreach ($f in 'LICENSE', 'README.md', 'cli.js', 'package.json', 'run.js') {
+            $h = (Get-FileHash "tools/pinheat/$f" -Algorithm SHA256).Hash
+            $v = $v -replace "(?m)^(  $([regex]::Escape($f))\s+)TODO", "`${1}$h"
+          }
+          if ($v -match 'TODO') { throw "VERIFICATION.txt still has a TODO" }
+          Set-Content tools/VERIFICATION.txt $v -NoNewline
+          Get-Content tools/VERIFICATION.txt
+          "VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Pack
+        run: choco pack pinheat.nuspec
+
+      - name: Install, run, uninstall
+        run: |
+          choco install pinheat --source "'.;https://community.chocolatey.org/api/v2/'" -y --no-progress
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          pinheat --version
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          choco uninstall pinheat -y --no-progress
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (Get-Command pinheat -ErrorAction SilentlyContinue) { throw "shim left behind" }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pinheat-nupkg
+          path: packaging/chocolatey/pinheat.${{ env.VERSION }}.nupkg
+
+      - name: Push
+        if: inputs.push
+        env:
+          CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
+        run: choco push "pinheat.$env:VERSION.nupkg" --source https://push.chocolatey.org/ --api-key $env:CHOCOLATEY_API_KEY
