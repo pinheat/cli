@@ -1,0 +1,19 @@
+VERIFICATION
+
+tools\pinheat holds the files of the npm package pinheat 0.1.0, published by
+PinHeat, the author of the software:
+
+  https://registry.npmjs.org/pinheat/-/pinheat-0.1.0.tgz
+  SHA256 of the tarball: TODO after npm publish
+
+To check them, download the tarball, unpack it (the files are in its package/
+folder) and compare each one with Get-FileHash -Algorithm SHA256:
+
+  LICENSE       TODO
+  README.md     TODO
+  cli.js        TODO
+  package.json  TODO
+  run.js        TODO
+
+The license is in tools\pinheat\LICENSE and at
+https://github.com/pinheat/cli/blob/main/LICENSE

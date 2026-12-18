@@ -1,0 +1,5 @@
+node_modules/
+*.tgz
+*.snap
+*.nupkg
+packaging/chocolatey/tools/pinheat/

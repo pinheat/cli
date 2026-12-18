@@ -1,0 +1,31 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+# DRAFT for macports-ports, as net/pinheat/Portfile. Delete this line and every TODO comment first.
+
+PortSystem          1.0
+PortGroup           npm 1.0
+
+name                pinheat
+version             0.1.0
+revision            0
+
+categories          net www
+platforms           any
+# TODO: {@github-handle} openmaintainer, if a maintainer is named
+maintainers         nomaintainer
+license             MIT
+supported_archs     noarch
+
+description         Command-line Google Maps rank checker for local SEO
+long_description    ${name} runs the same Google Maps search from a grid of points \
+                    around a business and prints the rank at every point, the share \
+                    of points in the top 3 and the businesses that win instead. It \
+                    needs a PinHeat API key and shows the cost before each scan.
+
+homepage            https://pinheat.com
+
+# The npm port group downloads https://registry.npmjs.org/pinheat/-/pinheat-${version}.tgz
+# TODO after npm publish, on that file:
+#   openssl dgst -rmd160 <file>; shasum -a 256 <file>; stat -f %z <file>
+checksums           rmd160  TODO \
+                    sha256  TODO \
+                    size    TODO

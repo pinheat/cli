@@ -1,0 +1,44 @@
+{
+  "name": "pinheat",
+  "version": "0.1.0",
+  "description": "Command-line Google Maps rank checker: scan a grid of points around a business and see its rank at each one, its top-3 share and who wins instead.",
+  "license": "MIT",
+  "author": {
+    "name": "PinHeat",
+    "email": "support@pinheat.com",
+    "url": "https://pinheat.com"
+  },
+  "homepage": "https://pinheat.com/docs/api",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pinheat/cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/pinheat/cli/issues"
+  },
+  "keywords": [
+    "pinheat",
+    "cli",
+    "google-maps",
+    "local-seo",
+    "rank-tracker",
+    "rank-checker",
+    "geo-grid",
+    "google-business-profile",
+    "seo"
+  ],
+  "type": "module",
+  "bin": {
+    "pinheat": "cli.js"
+  },
+  "files": [
+    "cli.js",
+    "run.js"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/cli.test.js"
+  }
+}

@@ -1,0 +1,66 @@
+name: pinheat
+base: core24
+version: "0.1.0"
+title: PinHeat
+summary: Google Maps rank checker for local SEO, from the terminal
+description: |
+  PinHeat runs the same Google Maps search from a grid of points around a
+  business. This command prints the rank at every point, the share of points
+  in the top 3 and the businesses that win instead.
+
+  Find a business, run a scan and read it later as a grid, CSV or JSON. A scan
+  shows its cost first and spends points only after you agree.
+
+    pinheat places "Business name, city" --country us
+    pinheat scan "Business name, street, city" --country us --keyword "pizza"
+    pinheat get <scan id>
+
+  It needs a free PinHeat account and an API key. New accounts get 100 points;
+  a 5 x 5 scan costs 25.
+
+  Home: https://pinheat.com
+  Pricing: https://pinheat.com/pricing
+  API documentation: https://pinheat.com/docs/api
+  Free check without signup: https://pinheat.com/free-google-maps-rank-checker
+license: MIT
+grade: stable
+confinement: strict
+website: https://pinheat.com
+contact: support@pinheat.com
+issues: https://github.com/pinheat/cli/issues
+source-code: https://github.com/pinheat/cli
+
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  pinheat:
+    command: bin/node $SNAP/lib/pinheat/cli.js
+    # network: the API. home: without it, a strict snap can't write to a file in the
+    # home folder that the shell opened, so `pinheat get <id> --csv > ranks.csv` would fail.
+    plugs: [network, home]
+
+parts:
+  # The published npm tarball, so the snap holds exactly what npm users get.
+  pinheat:
+    plugin: dump
+    source: https://registry.npmjs.org/pinheat/-/pinheat-0.1.0.tgz
+    # TODO after npm publish: curl -s <source> | shasum -a 256
+    source-checksum: sha256/TODO
+    organize:
+      "*": lib/pinheat/
+  # Only the node binary: the command has no dependencies and doesn't need npm.
+  node:
+    plugin: dump
+    source:
+      - on amd64: https://nodejs.org/dist/v22.24.0/node-v22.24.0-linux-x64.tar.xz
+      - on arm64: https://nodejs.org/dist/v22.24.0/node-v22.24.0-linux-arm64.tar.xz
+    source-checksum:
+      - on amd64: sha256/d97f6cf3dcda8aac8401ffc168b0e6b6debb387a10816752e40e4bc88de33fa2
+      - on arm64: sha256/2c80687029b236cb3db838be270e061391b6cee0bf32ac9aa303a3f15c405152
+    organize:
+      LICENSE: share/doc/node/LICENSE
+    stage:
+      - bin/node
+      - share/doc/node/LICENSE

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DRAFT. Before `choco pack`: unpack the npm tarball into tools\pinheat and fill in tools\VERIFICATION.txt. -->
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>pinheat</id>
+    <version>0.1.0</version>
+    <title>PinHeat (CLI)</title>
+    <authors>PinHeat</authors>
+    <!-- TODO: the chocolatey.org user name that will push the package -->
+    <owners>pinheat</owners>
+    <projectUrl>https://pinheat.com</projectUrl>
+    <iconUrl>https://pinheat.com/icon.png</iconUrl>
+    <copyright>2026 PinHeat</copyright>
+    <licenseUrl>https://github.com/pinheat/cli/blob/main/LICENSE</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <projectSourceUrl>https://github.com/pinheat/cli</projectSourceUrl>
+    <packageSourceUrl>https://github.com/pinheat/cli/tree/main/packaging/chocolatey</packageSourceUrl>
+    <docsUrl>https://pinheat.com/docs/api</docsUrl>
+    <bugTrackerUrl>https://github.com/pinheat/cli/issues</bugTrackerUrl>
+    <tags>pinheat google-maps local-seo rank-tracker rank-checker seo cli</tags>
+    <summary>Google Maps rank checker for local SEO, from the command line</summary>
+    <description><![CDATA[[PinHeat](https://pinheat.com) runs the same Google Maps search from a grid of points around a business. This command prints the rank at every point, the share of points in the top 3 and the businesses that win instead.
+
+## Use
+
+```
+pinheat account
+pinheat places "Business name, city" --country us
+pinheat scan "Business name, street, city" --country us --keyword "pizza"
+pinheat get <scan id>
+pinheat scans
+```
+
+A scan costs one point per grid point (5 x 5 is 25). It shows the cost and asks before it spends anything. `--json` and `--csv` print machine-readable results.
+
+It needs an API key in `PINHEAT_API_KEY`. New accounts get 100 free points.
+
+## Links
+
+- [Pricing](https://pinheat.com/pricing)
+- [API documentation](https://pinheat.com/docs/api)
+- [Free Google Maps rank checker, no signup](https://pinheat.com/free-google-maps-rank-checker)
+]]></description>
+    <releaseNotes>https://github.com/pinheat/cli/commits/main</releaseNotes>
+    <dependencies>
+      <dependency id="nodejs-lts" version="20.0.0" />
+    </dependencies>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>
