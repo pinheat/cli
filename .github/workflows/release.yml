@@ -5,7 +5,8 @@
 #         GitHub Actions, organization pinheat, repository cli, workflow release.yml, allow npm publish.
 # docker  Needs the repository variable DOCKERHUB_USERNAME and the secret DOCKERHUB_TOKEN.
 # snap    Needs the version on npm and its checksum in snap/snapcraft.yaml. The .snap files are saved
-#         with the run; nothing is sent to the Snap Store.
+#         with the run, and sent to the Snap Store's stable channel once the secret
+#         SNAPCRAFT_STORE_CREDENTIALS (from `snapcraft export-login`) exists.
 
 name: Release
 
@@ -67,6 +68,8 @@ jobs:
           - { arch: amd64, runner: ubuntu-24.04 }
           - { arch: arm64, runner: ubuntu-24.04-arm }
     runs-on: ${{ matrix.runner }}
+    env:
+      STORE_LOGIN: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Stop if the npm checksum is missing
@@ -77,3 +80,9 @@ jobs:
         with:
           name: snap-${{ matrix.arch }}
           path: ${{ steps.build.outputs.snap }}
+      - if: env.STORE_LOGIN != ''
+        uses: snapcore/action-publish@214b86e5ca036ead1668c79afb81e550e6c54d40 # v1.2.0
+        with:
+          store_login: ${{ env.STORE_LOGIN }}
+          snap: ${{ steps.build.outputs.snap }}
+          release: stable
