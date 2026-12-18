@@ -3,6 +3,7 @@ base: core24
 version: "0.1.0"
 title: PinHeat
 summary: Google Maps rank checker for local SEO, from the terminal
+icon: snap/gui/pinheat.png
 description: |
   PinHeat runs the same Google Maps search from a grid of points around a
   business. This command prints the rank at every point, the share of points
