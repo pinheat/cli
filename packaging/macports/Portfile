@@ -24,8 +24,6 @@ long_description    ${name} runs the same Google Maps search from a grid of poin
 homepage            https://pinheat.com
 
 # The npm port group downloads https://registry.npmjs.org/pinheat/-/pinheat-${version}.tgz
-# TODO after npm publish, on that file:
-#   openssl dgst -rmd160 <file>; shasum -a 256 <file>; stat -f %z <file>
-checksums           rmd160  TODO \
-                    sha256  TODO \
-                    size    TODO
+checksums           rmd160  60bc8a35489057b22249a98d49ff44e381772309 \
+                    sha256  c7ca735bf870f9ea28048d8361d1b6a4a8f7b4f16f45c70ebd426e0b6446af62 \
+                    size    10339

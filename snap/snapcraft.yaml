@@ -46,8 +46,7 @@ parts:
   pinheat:
     plugin: dump
     source: https://registry.npmjs.org/pinheat/-/pinheat-0.1.0.tgz
-    # TODO after npm publish: curl -s <source> | shasum -a 256
-    source-checksum: sha256/TODO
+    source-checksum: sha256/c7ca735bf870f9ea28048d8361d1b6a4a8f7b4f16f45c70ebd426e0b6446af62
     organize:
       "*": lib/pinheat/
   # Only the node binary: the command has no dependencies and doesn't need npm.
