@@ -162,6 +162,28 @@ ID                DATE        BUSINESS      KEYWORD         GRID   TOP 3  AVG RA
 fedcba9876543210  2026-12-11  Sample Pizza  pizza delivery  7 x 7  12.2%  9.8
 ```
 
+### pinheat mcp
+
+A local MCP server over stdio, for AI assistants that start a program instead of connecting to a URL. It offers 12
+tools, such as finding a business, running a scan and reading the result. Add it to the assistant's MCP settings:
+
+```json
+{
+  "mcpServers": {
+    "pinheat": {
+      "command": "npx",
+      "args": ["-y", "pinheat", "mcp"],
+      "env": { "PINHEAT_API_KEY": "your key" }
+    }
+  }
+}
+```
+
+It passes each call to PinHeat's API with your key and contacts no other host. Without a key, the tools that read
+prices and shared scans still work. Some tools spend points, so keep your assistant's approval prompt on. If your
+assistant can connect to a URL, use the hosted server `https://pinheat.com/api/mcp` instead: both have the same tools,
+[listed here](https://pinheat.com/docs/api#mcp).
+
 ## What a scan costs
 
 One point is one Google Maps search from one grid point. A search that fails is refunded.

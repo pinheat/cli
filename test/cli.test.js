@@ -208,3 +208,39 @@ test("the README examples are real output", async () => {
     assert.equal((await cli(args)).all.trim(), expected.trim(), command);
   }
 });
+
+test("mcp: forwards each line with the key, answers on one line, stays quiet for notifications", async () => {
+  api.override = ({ route, body }) =>
+    route !== "POST /api/mcp" ? undefined
+    : body.id === undefined ? [202, ""]
+    : [200, JSON.stringify({ jsonrpc: "2.0", id: body.id, result: { echo: body.method } }, null, 2)];
+  const lines = [{ id: 1, method: "initialize" }, { method: "notifications/initialized" }, { id: "b", method: "tools/list" }];
+  const r = await cli(["mcp"], { input: lines.map((l) => `${JSON.stringify({ jsonrpc: "2.0", ...l })}\n`).join("") });
+  assert.equal(r.code, 0);
+  assert.equal(r.stderr, "");
+  const answers = r.stdout.trimEnd().split("\n").map((l) => JSON.parse(l));
+  assert.deepEqual(answers.map((a) => [a.id, a.result.echo]).sort(), [[1, "initialize"], ["b", "tools/list"]]);
+  assert.deepEqual(api.requests.map((q) => q.auth), Array(3).fill(`Bearer ${KEY}`));
+});
+
+test("mcp: every failure is an answer, and a missing key is explained to the assistant", async () => {
+  const ask = async (line, env) => JSON.parse((await cli(["mcp"], { env, input: `${line}\n` })).stdout);
+  const call = '{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"get_account","arguments":{}}}';
+  const list = '{"jsonrpc":"2.0","id":8,"method":"tools/list"}';
+  const noKey = await ask(call, { PINHEAT_API_KEY: "" });
+  assert.equal(api.requests[0].auth, undefined);
+  assert.deepEqual([noKey.id, noKey.result.isError], [7, true]);
+  assert.match(noKey.result.content[0].text, /PINHEAT_API_KEY/);
+  assert.equal((await ask("{oops")).error.code, -32700);
+  api.override = () => "hang";
+  const lost = await ask(call, { PINHEAT_TIMEOUT_MS: "50" });
+  assert.equal(lost.result.isError, true);
+  assert.match(lost.result.content[0].text, /before you repeat it/);
+  assert.equal(api.requests.filter((q) => q.route === "POST /api/mcp").length, 2, "a lost answer is never retried");
+  api.override = () => [502, "<html>bad gateway</html>"];
+  assert.match((await ask(list)).error.message, /HTTP 502/);
+  api.override = () => "hang";
+  assert.match((await ask(list, { PINHEAT_TIMEOUT_MS: "50" })).error.message, /in time/);
+  assert.match((await ask(list, { PINHEAT_API_URL: "http://127.0.0.1:1" })).error.message, /Could not reach/);
+  assert.equal((await cli(["mcp"], { env: { PINHEAT_API_KEY: "wrong" }, input: "" })).code, 3);
+});

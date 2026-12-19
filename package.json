@@ -1,6 +1,6 @@
 {
   "name": "pinheat",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Command-line Google Maps rank checker: scan a grid of points around a business and see its rank at each one, its top-3 share and who wins instead.",
   "license": "MIT",
   "author": {
@@ -19,6 +19,8 @@
   "keywords": [
     "pinheat",
     "cli",
+    "mcp",
+    "mcp-server",
     "google-maps",
     "local-seo",
     "rank-tracker",

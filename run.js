@@ -20,6 +20,7 @@ Usage
                                                     run a scan (costs points)
   pinheat get <scan id or link>                     read a scan (free, no key)
   pinheat scans                                     your 50 newest scans
+  pinheat mcp                                       MCP server over stdio, for AI assistants
 
 Scan options
   --country <cc>     two-letter country code, for example us, gb, de
@@ -76,6 +77,7 @@ const COMMANDS = {
   },
   get: { run: get, arg: "one scan id or link", options: ["json", "csv"] },
   scans: { run: scans, options: ["json", "csv", "key-stdin"] },
+  mcp: { run: mcp, options: [] },
 };
 
 class Fail extends Error {
@@ -203,6 +205,61 @@ async function scans(io, v) {
       s.arp == null ? "-" : round(s.arp),
     ]),
   ]));
+}
+
+/** An MCP server over stdio: one JSON-RPC message per line in, one per line out. The tools themselves run on PinHeat's API. */
+async function mcp(io) {
+  // Without a key the tools that need none still work.
+  const key = io.env.PINHEAT_API_KEY?.trim() ? await readKey(io, {}) : "";
+  const running = new Set();
+  for await (const line of createInterface({ input: io.stdin, crlfDelay: Infinity })) {
+    if (!line.trim()) continue;
+    const job = answerMcp(io, key, line).then((a) => a && io.stdout.write(`${JSON.stringify(a)}\n`));
+    running.add(job);
+    job.finally(() => running.delete(job));
+  }
+  await Promise.all(running);
+}
+
+const MAYBE_SPENT = " If this call spends points, it may have gone through: check list_scans or get_account before you repeat it.";
+
+/** The answer to one message, or null when it wants none. Never throws: the client gets every failure as an answer. */
+async function answerMcp(io, key, line) {
+  let msg;
+  try {
+    msg = JSON.parse(line);
+  } catch {
+    return { jsonrpc: "2.0", id: null, error: { code: -32700, message: "That line is not JSON." } };
+  }
+  let why;
+  try {
+    const res = await fetch(`${io.env.PINHEAT_API_URL ?? SITE}/api/mcp`, {
+      method: "POST",
+      headers: {
+        "user-agent": `pinheat-cli/${VERSION}`,
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+        ...(key && { authorization: `Bearer ${key}` }),
+      },
+      body: line,
+      signal: AbortSignal.timeout(setting(io, "PINHEAT_TIMEOUT_MS", 90_000)),
+    });
+    const raw = await res.text();
+    try {
+      const data = JSON.parse(raw);
+      if (data?.jsonrpc || Array.isArray(data)) return data;
+    } catch {}
+    why = res.status === 401
+      ? `This tool needs ${key ? "a valid" : "an"} API key. Create one at ${SITE}/dashboard/api and set PINHEAT_API_KEY for this server.`
+      : `PinHeat answered HTTP ${res.status}.${res.status < 500 ? "" : MAYBE_SPENT}`;
+  } catch (e) {
+    why = (e.name === "TimeoutError" ? "PinHeat did not answer in time." : `Could not reach PinHeat (${e.cause?.code ?? e.message}).`) + MAYBE_SPENT;
+  }
+  if (msg?.id === undefined) return null;
+  // A tool's failure goes to the assistant as a result it can read; anything else is a protocol error.
+  return msg.method === "tools/call"
+    ? { jsonrpc: "2.0", id: msg.id, result: { content: [{ type: "text", text: why }], isError: true } }
+    : { jsonrpc: "2.0", id: msg.id, error: { code: -32603, message: why } };
 }
 
 // API
