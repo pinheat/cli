@@ -184,6 +184,10 @@ prices and shared scans still work. Some tools spend points, so keep your assist
 assistant can connect to a URL, use the hosted server `https://pinheat.com/api/mcp` instead: both have the same tools,
 [listed here](https://pinheat.com/docs/api#mcp).
 
+The server is also [listed on Glama](https://glama.ai/mcp/servers/pinheat/cli), with its quality score:
+
+[![pinheat/cli MCP server](https://glama.ai/mcp/servers/pinheat/cli/badges/score.svg)](https://glama.ai/mcp/servers/pinheat/cli)
+
 ## What a scan costs
 
 One point is one Google Maps search from one grid point. A search that fails is refunded.
