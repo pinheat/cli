@@ -31,7 +31,7 @@ pinheat scans
 
 A scan costs one point per grid point (5 x 5 is 25). It shows the cost and asks before it spends anything. `--json` and `--csv` print machine-readable results.
 
-It needs an API key in `PINHEAT_API_KEY`. New accounts get 100 free points.
+It needs an API key in `PINHEAT_API_KEY`. New accounts get 100 free points. Scans beyond those need a paid point pack.
 
 ## Links
 
