@@ -66,6 +66,21 @@ docker run --rm -e PINHEAT_API_KEY pinheat/pinheat scan "Business name, street, 
 Built from `node:22-alpine` for amd64 and arm64. Runs as a non-root user, stores nothing, and talks only to
 `https://pinheat.com`. Tags: `latest` and one per version, for example `0.1.0`.
 
+## About PinHeat
+
+PinHeat is a Google Maps rank tracker (geo-grid) for agencies and local businesses: https://pinheat.com
+
+- **White-label reports on every account, the free one included.** Your agency's name and logo go on the PDF and PNG of
+  any scan, with no PinHeat logo or link on them. The live share link stays under PinHeat's name.
+  [White-label reports](https://pinheat.com/white-label-reports)
+- **One-time packs, no subscription.** From $9 for 2,000 points, and points never expire. A 7×7 scan costs $0.14 to
+  $0.22, depending on the pack. [Pricing](https://pinheat.com/pricing)
+- **The same features on every pack:** grids from 3×3 to 15×15, ranks checked to #100, scheduled scans, CSV export,
+  share links, API and MCP server.
+- **Prospects:** up to 100 businesses in an area, with what each listing lacks, such as a website or reviews.
+- **AI answers:** whether ChatGPT, Gemini and Google AI Mode name the business.
+- **Free check without signup:** a 3×3 grid, 3 a day. [Free rank checker](https://pinheat.com/free-google-maps-rank-checker)
+
 ## Links
 
 - [PinHeat, the Google Maps rank tracker](https://pinheat.com)
