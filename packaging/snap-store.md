@@ -26,7 +26,7 @@ It needs a free PinHeat account and an API key. New accounts get 100 points; a 5
 PinHeat is a Google Maps rank tracker (geo-grid) for agencies and local businesses.
 
 - White-label reports on every account, the free one included: your agency's name and logo on the PDF and PNG of any
-  scan. The live share link stays under PinHeat's name.
+  scan and on the live page your client opens. That page's address stays pinheat.com.
 - One-time packs, no subscription: from $9 for 2,000 points, and points never expire. A 7x7 scan costs $0.14 to $0.22,
   depending on the pack.
 - The same features on every pack: grids from 3x3 to 15x15, ranks checked to #100, scheduled scans, CSV export, share
